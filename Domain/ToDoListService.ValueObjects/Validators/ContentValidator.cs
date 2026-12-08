@@ -10,11 +10,11 @@ namespace ToDoListService.ValueObjects.Validators;
 public class ContentValidator : IValidator<string>
 {
     /// <summary>
-    /// CommentText`s max length
+    /// Content`s max length
     /// </summary>
     public static int MAX_LENGTH => 50000;
     /// <summary>
-    /// CommentText`s min length
+    /// Content`s min length
     /// </summary>
     public static int MIN_LENGTH => 3;
 
