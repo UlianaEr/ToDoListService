@@ -8,8 +8,8 @@ namespace ToDoListService.Domain
 {
     public class TodoTask : Entity<Guid>
     {
-        public Title Title { get; private set; }
-        public Content Content { get; private set; }
+        public Title Title { get; private set; } = null!;
+        public Content Content { get; private set; } = null!;
         public DateTime CreatedAt { get; }
         public DateTime? UpdatedAt { get; private set; }
         public TaskStatusEnum Status { get; private set; } = TaskStatusEnum.Created;
@@ -17,20 +17,20 @@ namespace ToDoListService.Domain
         public DueDate? DueDate { get; private set; }
         public Category? Category { get; private set; }
         public Points PointsReward { get; private set; } = new Points(10);
-        public Guid UserId { get; }
+        public User User { get; private set; } = null!;
 
         /// <summary>
         /// Protected constructor for entity framework.
         /// </summary>
         protected TodoTask() : base(default!) { }
 
-        public TodoTask(Title title, Content content, Guid userId, DateTime createdAt, DueDate? dueDate = null, Category? category = null, Points? pointsReward = null)
-            : this(Guid.NewGuid(), userId, content, createdAt, title, dueDate, category, pointsReward) { }
+        public TodoTask(Title title, Content content, User user, DateTime createdAt, DueDate? dueDate = null, Category? category = null, Points? pointsReward = null)
+            : this(Guid.NewGuid(), user, content, createdAt, title, dueDate, category, pointsReward) { }
 
-        protected TodoTask(Guid id, Guid userId, Content content, DateTime createdAt, Title title, DueDate? dueDate = null, Category? category = null, Points? pointsReward = null, DateTime? updatedAt = null)
+        protected TodoTask(Guid id, User user, Content content, DateTime createdAt, Title title, DueDate? dueDate = null, Category? category = null, Points? pointsReward = null, DateTime? updatedAt = null)
             : base(id)
         {
-            UserId = userId;
+            User = user ?? throw new ArgumentNullValueException(nameof(user));
             Content = content ?? throw new ArgumentNullValueException(nameof(content));
             Title = title ?? throw new ArgumentNullValueException(nameof(title));
             DueDate = dueDate;
@@ -145,9 +145,9 @@ namespace ToDoListService.Domain
 
         public override string ToString()
         {
-            var due = DueDate?.Value?.ToString("yyyy-MM-dd") ?? "no due date";
-            var cat = Category?.Name?.Value ?? "no category";
-            return $"{Title} [{Priority}] Due: {due} Cat: {cat} Reward: {PointsReward.Value}pts ({CreatedAt:yyyy-MM-dd} {Status})";
+            var due = DueDate?.Value?.ToString("yyyy-MM-dd") ?? "не указана";
+            var cat = Category?.Name?.Value ?? "не указана";
+            return $"{Title} [{Priority}] Дата выполнения (Due date): {due}; Категория (Category): {cat}; Награда: {PointsReward.Value} очков ({CreatedAt:yyyy-MM-dd}; {Status})";
         }
     }
 }

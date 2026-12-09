@@ -43,92 +43,47 @@ public class User(Guid id, Username username) : Entity<Guid>(id)
         task = null;
         if (title == null || contentParam == null) return false;
 
-        task = new TodoTask(title, contentParam, Id, DateTime.UtcNow, dueDate, category, pointsReward);
+        task = new TodoTask(title, contentParam, this, DateTime.UtcNow, dueDate, category, pointsReward);
         _tasks.Add(task);
         return true;
     }
 
     /// <summary>
-    /// Updates the task title.
+    /// Updates all editable task fields.
     /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <param name="newTitle">New title.</param>
-    /// <returns>True if updated successfully.</returns>
-    public bool UpdateTaskTitle(Guid taskId, Title newTitle)
-    {
-        var task = _tasks.FirstOrDefault(t => t.Id == taskId);
-        return task != null && task.SetTitle(newTitle);
-    }
-
-    /// <summary>
-    /// Updates the task content.
-    /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <param name="newContent">New content.</param>
-    /// <returns>True if updated successfully.</returns>
-    public bool UpdateTaskContent(Guid taskId, Content newContent)
-    {
-        var task = _tasks.FirstOrDefault(t => t.Id == taskId);
-        return task != null && task.SetContent(newContent);
-    }
-
-    /// <summary>
-    /// Updates the task priority.
-    /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <param name="newPriority">New priority.</param>
-    /// <returns>True if updated successfully.</returns>
-    public bool UpdateTaskPriority(Guid taskId, TaskPriority newPriority)
-    {
-        var task = _tasks.FirstOrDefault(t => t.Id == taskId);
-        return task != null && task.SetPriority(newPriority);
-    }
-
-    /// <summary>
-    /// Updates the task due date.
-    /// </summary>
-    /// <param name="taskId">Task identifier.</param>
+    /// <param name="task">Task to update.</param>
+    /// <param name="title">New title.</param>
+    /// <param name="content">New content.</param>
+    /// <param name="priority">New priority.</param>
     /// <param name="dueDate">New due date.</param>
-    /// <returns>True if updated successfully.</returns>
-    public bool UpdateTaskDueDate(Guid taskId, DueDate? dueDate)
-    {
-        var task = _tasks.FirstOrDefault(t => t.Id == taskId);
-        return task != null && task.SetDueDate(dueDate);
-    }
-
-    /// <summary>
-    /// Updates the task category.
-    /// </summary>
-    /// <param name="taskId">Task identifier.</param>
     /// <param name="category">New category.</param>
+    /// <param name="pointsReward">New points reward.</param>
     /// <returns>True if updated successfully.</returns>
-    public bool UpdateTaskCategory(Guid taskId, Category? category)
+    public bool UpdateTask(TodoTask task, Title title, Content content, TaskPriority priority,
+        DueDate? dueDate, Category? category, Points pointsReward)
     {
-        var task = _tasks.FirstOrDefault(t => t.Id == taskId);
-        return task != null && task.SetCategory(category);
-    }
+        if (task == null || title == null || content == null || pointsReward == null)
+            return false;
+        if (!_tasks.Contains(task))
+            return false;
 
-    /// <summary>
-    /// Updates the task points reward.
-    /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <param name="points">New points reward.</param>
-    /// <returns>True if updated successfully.</returns>
-    public bool UpdateTaskPointsReward(Guid taskId, Points points)
-    {
-        var task = _tasks.FirstOrDefault(t => t.Id == taskId);
-        return task != null && task.SetPointsReward(points);
+        task.SetTitle(title);
+        task.SetContent(content);
+        task.SetPriority(priority);
+        task.SetDueDate(dueDate);
+        task.SetCategory(category);
+        task.SetPointsReward(pointsReward);
+        return true;
     }
 
     /// <summary>
     /// Completes the task and awards points.
     /// </summary>
-    /// <param name="taskId">Task identifier.</param>
+    /// <param name="task">Task to complete.</param>
     /// <returns>True if completed successfully.</returns>
-    public bool CompleteTask(Guid taskId)
+    public bool CompleteTask(TodoTask task)
     {
-        var task = _tasks.FirstOrDefault(t => t.Id == taskId);
-        if (task == null || !task.Complete()) return false;
+        if (task == null || !_tasks.Contains(task) || !task.Complete()) return false;
         AddPoints(task.PointsReward);
         return true;
     }
@@ -136,20 +91,12 @@ public class User(Guid id, Username username) : Entity<Guid>(id)
     /// <summary>
     /// Marks the task as deleted.
     /// </summary>
-    /// <param name="taskId">Task identifier.</param>
+    /// <param name="task">Task to delete.</param>
     /// <returns>True if deleted successfully.</returns>
-    public bool DeleteTask(Guid taskId)
+    public bool DeleteTask(TodoTask task)
     {
-        var task = _tasks.FirstOrDefault(t => t.Id == taskId);
-        return task != null && task.SetStatus(TaskStatusEnum.Deleted);
+        return task != null && _tasks.Contains(task) && task.SetStatus(TaskStatusEnum.Deleted);
     }
-
-    /// <summary>
-    /// Gets a task by identifier.
-    /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <returns>Task if found, otherwise null.</returns>
-    public TodoTask? GetTask(Guid taskId) => _tasks.FirstOrDefault(t => t.Id == taskId);
 
     /// <summary>
     /// Adds points to the user's total.

@@ -13,19 +13,19 @@ public class EfTaskRepository(ApplicationDbContext context)
     private readonly DbSet<TodoTask> _tasks = context.Set<TodoTask>();
 
     public Task<IEnumerable<TodoTask>> GetByUserAsync(Guid userId, CancellationToken cancellationToken)
-        => _tasks.Where(t => t.UserId == userId)
+        => _tasks.Where(t => t.User.Id == userId)
             .AsNoTracking()
             .ToListAsync(cancellationToken)
             .ContinueWith(t => (IEnumerable<TodoTask>)t.Result);
 
     public Task<IEnumerable<TodoTask>> GetByUserAndStatusAsync(Guid userId, TaskStatusEnum status, CancellationToken cancellationToken)
-        => _tasks.Where(t => t.UserId == userId && t.Status == status)
+        => _tasks.Where(t => t.User.Id == userId && t.Status == status)
             .AsNoTracking()
             .ToListAsync(cancellationToken)
             .ContinueWith(t => (IEnumerable<TodoTask>)t.Result);
 
     public Task<IEnumerable<TodoTask>> GetByUserAndCategoryAsync(Guid userId, Guid categoryId, CancellationToken cancellationToken)
-        => _tasks.Where(t => t.UserId == userId && t.Category != null && t.Category.Id == categoryId)
+        => _tasks.Where(t => t.User.Id == userId && t.Category != null && t.Category.Id == categoryId)
             .AsNoTracking()
             .ToListAsync(cancellationToken)
             .ContinueWith(t => (IEnumerable<TodoTask>)t.Result);
@@ -33,7 +33,7 @@ public class EfTaskRepository(ApplicationDbContext context)
     public Task<IEnumerable<TodoTask>> SearchAsync(Guid userId, string searchTerm, CancellationToken cancellationToken)
     {
         var lowerTerm = searchTerm.ToLower();
-        return _tasks.Where(t => t.UserId == userId &&
+        return _tasks.Where(t => t.User.Id == userId &&
             (t.Title.Value.ToLower().Contains(lowerTerm) ||
              t.Content.Value.ToLower().Contains(lowerTerm)))
             .AsNoTracking()

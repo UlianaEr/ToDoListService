@@ -50,7 +50,7 @@ public class TaskConfiguration : IEntityTypeConfiguration<TodoTask>
             .HasForeignKey("CategoryId")
             .OnDelete(DeleteBehavior.SetNull);
 
-        builder.HasOne<User>()
+        builder.HasOne(t => t.User)
             .WithMany("_tasks")
             .HasForeignKey("UserId")
             .OnDelete(DeleteBehavior.Cascade);
